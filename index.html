@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="mr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Patait Jwellers - Mobile Billing App</title>
+  <style>
+    :root {
+      --bg: #130d06;
+      --phone: #fff8ea;
+      --card: #ffffff;
+      --text: #251707;
+      --muted: #7a664b;
+      --gold: #c88719;
+      --gold-dark: #8d570d;
+      --gold-soft: #fff0cf;
+      --line: #ead7b8;
+      --green: #168c4f;
+      --red: #c0392b;
+      --blue: #2563eb;
+      --shadow: 0 18px 45px rgba(45, 27, 4, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, rgba(232, 177, 74, 0.34), transparent 34%),
+        linear-gradient(145deg, #1b1107, #4a2a07 45%, #100b05);
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-shell {
+      width: min(430px, 100%);
+      min-height: 100vh;
+      background: var(--phone);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 70px rgba(0, 0, 0, 0.4);
+    }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 214, 124, 0.3), transparent 28%),
+        linear-gradient(160deg, #100804, #3a2107 55%, #9d640f);
+      color: white;
+      animation: hideSplash 0.5s ease 2.2s forwards;
+    }
+
+    .splash-card {
+      width: min(330px, 88vw);
+      text-align: center;
+      padding: 30px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(14px);
+      animation: popIn 0.75s ease both;
+    }
+
+    .logo-ring {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #ffd166, #c88719);
+      color: #2b1600;
+      font-size: 42px;
+      font-weight: 900;
+      box-shadow: 0 14px 34px rgba(255, 196, 77, 0.34);
+    }
+
+    .splash h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.3px;
+    }
+
+    .splash p {
+      margin: 8px 0 0;
+      opacity: 0.88;
+      line-height: 1.5;
+    }
+
+    .loader {
+      width: 100%;
+      height: 8px;
+      margin-top: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .loader span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: #ffd166;
+      animation: loading 1.8s ease forwards;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes loading {
+      to {
+        width: 100%;
+      }
+    }
+
+    @keyframes hideSplash {
+      to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 14px 10px;
+      background: rgba(255, 248, 234, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shop-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shop-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffd166, #b7791f);
+      font-weight: 900;
+      color: #2b1600;
+      box-shadow: 0 8px 18px rgba(183, 121, 31, 0.24);
+    }
+
+    .shop-name {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.15;
+      color: var(--gold-dark);
+      font-weight: 900;
+    }
+
+    .shop-subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .screen-tag {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    main {
+      padding: 14px 14px 94px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-card,
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      color: white;
+      background:
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.24), transparent 28%),
+        linear-gradient(145deg, #8a530c, #cf9229);
+    }
+
+    .hero-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .hero-card p,
+    .card p {
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .quick-card {
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .quick-card strong {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .quick-card span {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffdf7;
+      color: var(--text);
+      padding: 13px 12px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(200, 135, 25, 0.16);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .two-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .calc-box,
+    .summary-box {
+      display: grid;
+      gap: 9px;
+      padding: 13px;
+      border-radius: 18px;
+      background: #fff2d5;
+      border: 1px dashed var(--gold);
+      margin-top: 13px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      line-height: 1.4;
+    }
+
+    .line span {
+      color: var(--muted);
+    }
+
+    .line strong {
+      text-align: right;
+    }
+
+    .grand {
+      padding-top: 10px;
+      border-top: 2px solid rgba(141, 87, 13, 0.2);
+      font-size: 20px;
+      color: var(--gold-dark);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .actions.two {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      color: white;
+      background: var(--gold);
+      box-shadow: 0 10px 20px rgba(183, 121, 31, 0.2);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .success {
+      background: var(--green);
+    }
+
+    .danger {
+      background: var(--red);
+    }
+
+    .secondary {
+      background: #403326;
+    }
+
+    .blue {
+      background: var(--blue);
+    }
+
+    .whatsapp {
+      background: #1da851;
+    }
+
+    .item-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffdf7;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .item-title {
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .mini-delete {
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      box-shadow: none;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px 10px;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      background: #fffdf7;
+    }
+
+    .bill-paper {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .bill-title {
+      text-align: center;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .bill-title h2 {
+      margin: 0;
+      font-size: 25px;
+      color: var(--gold-dark);
+      letter-spacing: 0.2px;
+    }
+
+    .bill-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bill-info {
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 12px;
+    }
+
+    .bill-table th,
+    .bill-table td {
+      padding: 8px 5px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .bill-table th {
+      background: #fff3d8;
+      color: var(--gold-dark);
+    }
+
+    .amount {
+      text-align: right !important;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-card {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 8px 22px rgba(86, 54, 4, 0.08);
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .history-head strong {
+      display: block;
+      color: var(--gold-dark);
+    }
+
+    .history-head span,
+    .history-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 4px 0 0;
+    }
+
+    .history-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .history-actions button {
+      padding: 10px 6px;
+      font-size: 12px;
+      border-radius: 12px;
+      box-shadow: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      z-index: 40;
+      width: min(430px, 100%);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(255, 248, 234, 0.98);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -12px 30px rgba(45, 27, 4, 0.18);
+    }
+
+    .nav-btn {
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 8px 3px;
+      font-size: 11px;
+      display: grid;
+      gap: 3px;
+      place-items: center;
+    }
+
+    .nav-btn b {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 60;
+      width: min(390px, calc(100% - 28px));
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #251707;
+      color: white;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s ease;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    @media (min-width: 431px) {
+      .phone-shell {
+        min-height: calc(100vh - 24px);
+        margin: 12px 0;
+        border-radius: 34px;
+      }
+
+      .bottom-nav {
+        border-radius: 24px 24px 0 0;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+        display: block;
+      }
+
+      .phone-shell {
+        width: 100%;
+        box-shadow: none;
+        min-height: auto;
+      }
+
+      .splash,
+      .app-header,
+      .bottom-nav,
+      .no-print,
+      .screen:not(#screenBill) {
+        display: none !important;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      #screenBill {
+        display: block !important;
+      }
+
+      .bill-paper {
+        border: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="splash" aria-label="स्प्लॅश स्क्रीन">
+    <div class="splash-card">
+      <div class="logo-ring">PJ</div>
+      <h1>Patait Jwellers</h1>
+      <p>मोबाईल ज्वेलरी बिलिंग अॅप सुरू होत आहे...</p>
+      <div class="loader"><span></span></div>
+    </div>
+  </div>
+
+  <div class="phone-shell">
+    <header class="app-header no-print">
+      <div class="header-row">
+        <div class="shop-mark">
+          <div class="shop-icon">PJ</div>
+          <div>
+            <h1 class="shop-name">Patait Jwellers</h1>
+            <p class="shop-subtitle">मोबाईल बिलिंग अॅप</p>
+          </div>
+        </div>
+        <div id="screenTag" class="screen-tag">होम</div>
+      </div>
+    </header>
+
+    <main>
+      <section id="screenHome" class="screen active">
+        <div class="hero-card">
+          <h2>नमस्कार!</h2>
+          <p>इथे तुम्ही सोन्याचे बिल तयार करू शकता, सेव्ह करू शकता आणि ग्राहकाला WhatsApp वर image सारखे पाठवू शकता.</p>
+          <div class="quick-grid">
+            <div class="quick-card"><strong id="homeBills">0</strong><span>सेव्ह बिल</span></div>
+            <div class="quick-card"><strong id="homeTotal">Rs 0.00</strong><span>सध्याचे बिल</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>झटपट सुरू करा</h2>
+          <p class="muted">खालील बटण वापरून स्क्रीन बदला. अॅप पूर्ण मोबाईल साइजमध्ये तयार केले आहे.</p>
+          <div class="actions">
+            <button onclick="showScreen('items')">नवीन आयटम जोडा</button>
+            <button class="blue" onclick="showScreen('bill')">बिल पहा</button>
+            <button class="secondary" onclick="showScreen('history')">बिल हिस्टरी</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenItems" class="screen">
+        <div class="card">
+          <h2>आयटम जोडा</h2>
+          <div class="form-grid">
+            <div>
+              <label for="productName">उत्पादनाचे नाव</label>
+              <input id="productName" placeholder="अंगठी, चैन, कानातले..." />
+            </div>
+            <div class="two-grid">
+              <div>
+                <label for="carat">कॅरेट</label>
+                <select id="carat">
+                  <option value="24">24K</option>
+                  <option value="22" selected>22K</option>
+                  <option value="20">20K</option>
+                  <option value="18">18K</option>
+                  <option value="14">14K</option>
+                </select>
+              </div>
+              <div>
+                <label for="grams">वजन ग्रॅम</label>
+                <input id="grams" type="number" min="0" step="0.001" placeholder="0.000" />
+              </div>
+            </div>
+            <div>
+              <label for="rate24">24K सोन्याचा दर / ग्रॅम</label>
+              <input id="rate24" type="number" min="0" step="0.01" placeholder="उदा. 6500" />
+            </div>
+            <div class="two-grid">
+              <div>
+                <label for="makingType">मेकिंग प्रकार</label>
+                <select id="makingType">
+                  <option value="percent">टक्केवारी %</option>
+                  <option value="gram">प्रति ग्रॅम</option>
+                  <option value="fixed">फिक्स</option>
+                </select>
+              </div>
+              <div>
+                <label for="makingValue">मेकिंग</label>
+                <input id="makingValue" type="number" min="0" step="0.01" value="10" />
+              </div>
+            </div>
+            <div class="two-grid">
+              <div>
+                <label for="gstPercent">GST %</label>
+                <input id="gstPercent" type="number" min="0" step="0.01" value="3" />
+              </div>
+              <div>
+                <label for="discount">डिस्काउंट</label>
+                <input id="discount" type="number" min="0" step="0.01" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <div class="line"><span>कॅरेटनुसार दर</span><strong id="pureRate">Rs 0.00</strong></div>
+            <div class="line"><span>सोन्याची रक्कम</span><strong id="goldAmount">Rs 0.00</strong></div>
+            <div class="line"><span>मेकिंग</span><strong id="makingAmount">Rs 0.00</strong></div>
+            <div class="line"><span>GST</span><strong id="gstAmount">Rs 0.00</strong></div>
+            <div class="line grand"><span>आयटम टोटल</span><strong id="itemTotal">Rs 0.00</strong></div>
+          </div>
+
+          <div class="actions two">
+            <button class="success" id="addItem">आयटम जोडा</button>
+            <button class="secondary" id="clearForm">साफ करा</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>जोडलेले आयटम</h2>
+          <div id="itemsList" class="item-list"></div>
+        </div>
+      </section>
+
+      <section id="screenCustomer" class="screen">
+        <div class="card">
+          <h2>ग्राहक व बिल माहिती</h2>
+          <div class="form-grid">
+            <div>
+              <label for="shopName">दुकानाचे नाव</label>
+              <input id="shopName" value="Patait Jwellers" />
+            </div>
+            <div>
+              <label for="customerName">ग्राहकाचे नाव</label>
+              <input id="customerName" placeholder="ग्राहकाचे नाव" />
+            </div>
+            <div>
+              <label for="customerMobile">ग्राहक मोबाईल नंबर</label>
+              <input id="customerMobile" inputmode="tel" placeholder="उदा. 9876543210" />
+            </div>
+            <div class="two-grid">
+              <div>
+                <label for="billNo">बिल नंबर</label>
+                <input id="billNo" />
+              </div>
+              <div>
+                <label for="billDate">तारीख</label>
+                <input id="billDate" type="date" />
+              </div>
+            </div>
+            <div>
+              <label for="notes">नोट्स / अटी</label>
+              <textarea id="notes">आमच्याकडून खरेदी केल्याबद्दल धन्यवाद.</textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button onclick="showScreen('bill')">बिल प्रिव्ह्यू पहा</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenBill" class="screen">
+        <div id="billPaper" class="bill-paper">
+          <div class="bill-title">
+            <h2 id="previewShopName">Patait Jwellers</h2>
+            <p>ज्वेलरी बिल</p>
+          </div>
+          <div class="bill-info">
+            <div class="line"><span>ग्राहक</span><strong id="previewCustomer">-</strong></div>
+            <div class="line"><span>मोबाईल</span><strong id="previewMobile">-</strong></div>
+            <div class="line"><span>बिल नंबर</span><strong id="previewBillNo">-</strong></div>
+            <div class="line"><span>तारीख</span><strong id="previewDate">-</strong></div>
+          </div>
+          <table class="bill-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>उत्पादन</th>
+                <th class="amount">ग्रॅम</th>
+                <th>कॅरेट</th>
+                <th class="amount">टोटल</th>
+              </tr>
+            </thead>
+            <tbody id="previewItemsBody">
+              <tr>
+                <td colspan="5" class="empty">आयटम जोडलेला नाही.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="summary-box">
+            <div class="line"><span>एकूण सोने</span><strong id="previewGold">Rs 0.00</strong></div>
+            <div class="line"><span>मेकिंग</span><strong id="previewMaking">Rs 0.00</strong></div>
+            <div class="line"><span>GST</span><strong id="previewGst">Rs 0.00</strong></div>
+            <div class="line"><span>डिस्काउंट</span><strong id="previewDiscount">Rs 0.00</strong></div>
+            <div class="line grand"><span>भरायची रक्कम</span><strong id="previewGrand">Rs 0.00</strong></div>
+          </div>
+          <p id="previewNotes" class="muted" style="margin-top:12px;">आमच्याकडून खरेदी केल्याबद्दल धन्यवाद.</p>
+        </div>
+
+        <div class="card no-print" style="margin-top:14px;">
+          <h2>बिल Action</h2>
+          <div class="actions">
+            <button class="success" id="saveBill">बिल सेव्ह करा</button>
+            <button class="whatsapp" id="shareWhatsApp">WhatsApp वर Image पाठवा</button>
+            <button id="printBill">प्रिंट / PDF सेव्ह</button>
+            <button class="danger" id="newBill">नवीन बिल</button>
+          </div>
+          <p class="muted" style="margin-top:12px;">WhatsApp वर image पाठवण्यासाठी मोबाईलचा share menu उघडेल. Share menu
+            मधून WhatsApp निवडा आणि ग्राहकाला bill image पाठवा.</p>
+        </div>
+      </section>
+
+      <section id="screenHistory" class="screen">
+        <div class="card">
+          <h2>बिल हिस्टरी</h2>
+          <p class="muted">सेव्ह केलेली बिल इथे दिसतील. कोणतेही बिल पुन्हा open, share किंवा delete करू शकता.</p>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav no-print" aria-label="मोबाईल नेव्हिगेशन">
+      <button class="nav-btn active" data-screen="home"><b>⌂</b><span>होम</span></button>
+      <button class="nav-btn" data-screen="items"><b>＋</b><span>आयटम</span></button>
+      <button class="nav-btn" data-screen="customer"><b>☏</b><span>ग्राहक</span></button>
+      <button class="nav-btn" data-screen="bill"><b>▣</b><span>बिल</span></button>
+      <button class="nav-btn" data-screen="history"><b>◴</b><span>हिस्टरी</span></button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const fields = {
+      productName: document.getElementById('productName'),
+      carat: document.getElementById('carat'),
+      grams: document.getElementById('grams'),
+      rate24: document.getElementById('rate24'),
+      makingType: document.getElementById('makingType'),
+      makingValue: document.getElementById('makingValue'),
+      gstPercent: document.getElementById('gstPercent'),
+      discount: document.getElementById('discount'),
+      shopName: document.getElementById('shopName'),
+      customerName: document.getElementById('customerName'),
+      customerMobile: document.getElementById('customerMobile'),
+      billNo: document.getElementById('billNo'),
+      billDate: document.getElementById('billDate'),
+      notes: document.getElementById('notes')
+    };
+
+    const output = {
+      pureRate: document.getElementById('pureRate'),
+      goldAmount: document.getElementById('goldAmount'),
+      makingAmount: document.getElementById('makingAmount'),
+      gstAmount: document.getElementById('gstAmount'),
+      itemTotal: document.getElementById('itemTotal'),
+      itemsList: document.getElementById('itemsList'),
+      homeBills: document.getElementById('homeBills'),
+      homeTotal: document.getElementById('homeTotal'),
+      previewShopName: document.getElementById('previewShopName'),
+      previewCustomer: document.getElementById('previewCustomer'),
+      previewMobile: document.getElementById('previewMobile'),
+      previewBillNo: document.getElementById('previewBillNo'),
+      previewDate: document.getElementById('previewDate'),
+      previewItemsBody: document.getElementById('previewItemsBody'),
+      previewGold: document.getElementById('previewGold'),
+      previewMaking: document.getElementById('previewMaking'),
+      previewGst: document.getElementById('previewGst'),
+      previewDiscount: document.getElementById('previewDiscount'),
+      previewGrand: document.getElementById('previewGrand'),
+      previewNotes: document.getElementById('previewNotes'),
+      historyList: document.getElementById('historyList'),
+      screenTag: document.getElementById('screenTag'),
+      toast: document.getElementById('toast')
+    };
+
+    const screenNames = {
+      home: 'होम',
+      items: 'आयटम',
+      customer: 'ग्राहक',
+      bill: 'बिल',
+      history: 'हिस्टरी'
+    };
+
+    let items = [];
+    let history = [];
+
+    function showToast(message) {
+      output.toast.textContent = message;
+      output.toast.classList.add('show');
+      setTimeout(() => output.toast.classList.remove('show'), 2200);
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach((screen) => screen.classList.remove('active'));
+      document.getElementById('screen' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.screen === name));
+      output.screenTag.textContent = screenNames[name] || 'होम';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function numberValue(input) {
+      return Number(input.value) || 0;
+    }
+
+    function money(value) {
+      return 'Rs ' + Number(value || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function cleanText(value) {
+      return String(value || '').replace(/[<>]/g, '');
+    }
+
+    function calculateCurrentItem() {
+      const carat = numberValue(fields.carat);
+      const grams = numberValue(fields.grams);
+      const rate24 = numberValue(fields.rate24);
+      const makingValue = numberValue(fields.makingValue);
+      const gstPercent = numberValue(fields.gstPercent);
+      const discount = numberValue(fields.discount);
+      const pureRate = rate24 * (carat / 24);
+      const goldAmount = pureRate * grams;
+      let makingAmount = 0;
+
+      if (fields.makingType.value === 'percent') makingAmount = goldAmount * (makingValue / 100);
+      if (fields.makingType.value === 'gram') makingAmount = grams * makingValue;
+      if (fields.makingType.value === 'fixed') makingAmount = makingValue;
+
+      const gstAmount = (goldAmount + makingAmount) * (gstPercent / 100);
+      const itemTotal = Math.max(0, goldAmount + makingAmount + gstAmount - discount);
+
+      return {
+        productName: fields.productName.value.trim(),
+        carat,
+        grams,
+        rate24,
+        pureRate,
+        goldAmount,
+        makingType: fields.makingType.value,
+        makingValue,
+        makingAmount,
+        gstPercent,
+        gstAmount,
+        discount,
+        itemTotal
+      };
+    }
+
+    function getTotals(list = items) {
+      return list.reduce((sum, item) => {
+        sum.gold += item.goldAmount;
+        sum.making += item.makingAmount;
+        sum.gst += item.gstAmount;
+        sum.discount += item.discount;
+        sum.grand += item.itemTotal;
+        return sum;
+      }, { gold: 0, making: 0, gst: 0, discount: 0, grand: 0 });
+    }
+
+    function updateItemPreview() {
+      const item = calculateCurrentItem();
+      output.pureRate.textContent = money(item.pureRate);
+      output.goldAmount.textContent = money(item.goldAmount);
+      output.makingAmount.textContent = money(item.makingAmount);
+      output.gstAmount.textContent = money(item.gstAmount);
+      output.itemTotal.textContent = money(item.itemTotal);
+    }
+
+    function addItem() {
+      const item = calculateCurrentItem();
+      if (!item.productName) {
+        showToast('उत्पादनाचे नाव लिहा.');
+        fields.productName.focus();
+        return;
+      }
+      if (item.grams <= 0 || item.rate24 <= 0) {
+        showToast('ग्रॅम आणि सोन्याचा दर बरोबर लिहा.');
+        return;
+      }
+      items.push(item);
+      fields.productName.value = '';
+      fields.grams.value = '';
+      fields.discount.value = '0';
+      updateItemPreview();
+      renderAll();
+      saveDraft();
+      showToast('आयटम जोडला.');
+    }
+
+    function removeItem(index) {
+      items.splice(index, 1);
+      renderAll();
+      saveDraft();
+      showToast('आयटम डिलीट झाला.');
+    }
+
+    function renderItems() {
+      if (!items.length) {
+        output.itemsList.innerHTML = '<div class="empty">अजून कोणताही आयटम जोडलेला नाही.</div>';
+        return;
+      }
+
+      output.itemsList.innerHTML = items.map((item, index) => `
+        <div class="item-card">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${cleanText(item.productName)}</div>
+              <div class="item-meta">${item.carat}K • ${item.grams.toFixed(3)}g • ${money(item.pureRate)}/g</div>
+            </div>
+            <button class="danger mini-delete" onclick="removeItem(${index})">डिलीट</button>
+          </div>
+          <div class="line" style="margin-top:10px;"><span>टोटल</span><strong>${money(item.itemTotal)}</strong></div>
+        </div>
+      `).join('');
+    }
+
+    function renderBill() {
+      const totals = getTotals();
+      output.previewShopName.textContent = fields.shopName.value || 'Patait Jwellers';
+      output.previewCustomer.textContent = fields.customerName.value || '-';
+      output.previewMobile.textContent = fields.customerMobile.value || '-';
+      output.previewBillNo.textContent = fields.billNo.value || '-';
+      output.previewDate.textContent = fields.billDate.value || '-';
+      output.previewNotes.textContent = fields.notes.value || '';
+
+      if (!items.length) {
+        output.previewItemsBody.innerHTML = '<tr><td colspan="5" class="empty">आयटम जोडलेला नाही.</td></tr>';
+      } else {
+        output.previewItemsBody.innerHTML = items.map((item, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${cleanText(item.productName)}</td>
+            <td class="amount">${item.grams.toFixed(3)}</td>
+            <td>${item.carat}K</td>
+            <td class="amount"><strong>${money(item.itemTotal)}</strong></td>
+          </tr>
+        `).join('');
+      }
+
+      output.previewGold.textContent = money(totals.gold);
+      output.previewMaking.textContent = money(totals.making);
+      output.previewGst.textContent = money(totals.gst);
+      output.previewDiscount.textContent = money(totals.discount);
+      output.previewGrand.textContent = money(totals.grand);
+      output.homeTotal.textContent = money(totals.grand);
+    }
+
+    function getCurrentBill() {
+      const totals = getTotals();
+      return {
+        id: Date.now(),
+        savedAt: new Date().toLocaleString('mr-IN'),
+        shopName: fields.shopName.value || 'Patait Jwellers',
+        customerName: fields.customerName.value || '',
+        customerMobile: fields.customerMobile.value || '',
+        billNo: fields.billNo.value || '',
+        billDate: fields.billDate.value || '',
+        notes: fields.notes.value || '',
+        items: JSON.parse(JSON.stringify(items)),
+        totals
+      };
+    }
+
+    function saveBillToHistory() {
+      if (!items.length) {
+        showToast('सेव्ह करण्यासाठी किमान एक आयटम जोडा.');
+        return;
+      }
+      const bill = getCurrentBill();
+      history.unshift(bill);
+      localStorage.setItem('pataitJwellersHistory', JSON.stringify(history));
+      renderHistory();
+      showToast('बिल हिस्टरीमध्ये सेव्ह झाले.');
+    }
+
+    function loadBillFromHistory(id) {
+      const bill = history.find((entry) => entry.id === id);
+      if (!bill) return;
+      items = JSON.parse(JSON.stringify(bill.items));
+      fields.shopName.value = bill.shopName || 'Patait Jwellers';
+      fields.customerName.value = bill.customerName || '';
+      fields.customerMobile.value = bill.customerMobile || '';
+      fields.billNo.value = bill.billNo || '';
+      fields.billDate.value = bill.billDate || '';
+      fields.notes.value = bill.notes || 'आमच्याकडून खरेदी केल्याबद्दल धन्यवाद.';
+      renderAll();
+      saveDraft();
+      showScreen('bill');
+      showToast('बिल open झाले.');
+    }
+
+    function deleteHistoryBill(id) {
+      if (!confirm('हे बिल हिस्टरीमधून डिलीट करायचे का?')) return;
+      history = history.filter((entry) => entry.id !== id);
+      localStorage.setItem('pataitJwellersHistory', JSON.stringify(history));
+      renderHistory();
+      showToast('बिल डिलीट झाले.');
+    }
+
+    function renderHistory() {
+      output.homeBills.textContent = history.length;
+      if (!history.length) {
+        output.historyList.innerHTML = '<div class="empty">अजून कोणतेही बिल सेव्ह केलेले नाही.</div>';
+        return;
+      }
+
+      output.historyList.innerHTML = history.map((bill) => `
+        <div class="history-card">
+          <div class="history-head">
+            <div>
+              <strong>${cleanText(bill.billNo || 'बिल')}</strong>
+              <span>${cleanText(bill.customerName || 'ग्राहक नाव नाही')} • ${cleanText(bill.customerMobile || '-')}</span>
+            </div>
+            <strong>${money(bill.totals.grand)}</strong>
+          </div>
+          <p>${cleanText(bill.savedAt)} • ${bill.items.length} आयटम</p>
+          <div class="history-actions">
+            <button class="blue" onclick="loadBillFromHistory(${bill.id})">Open</button>
+            <button class="whatsapp" onclick="shareHistoryBill(${bill.id})">Share</button>
+            <button class="danger" onclick="deleteHistoryBill(${bill.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveDraft() {
+      const draft = {
+        items,
+        shopName: fields.shopName.value,
+        customerName: fields.customerName.value,
+        customerMobile: fields.customerMobile.value,
+        billNo: fields.billNo.value,
+        billDate: fields.billDate.value,
+        notes: fields.notes.value,
+        rate24: fields.rate24.value,
+        gstPercent: fields.gstPercent.value,
+        makingType: fields.makingType.value,
+        makingValue: fields.makingValue.value
+      };
+      localStorage.setItem('pataitJwellersDraft', JSON.stringify(draft));
+    }
+
+    function loadData() {
+      fields.billDate.value = new Date().toISOString().slice(0, 10);
+      fields.billNo.value = 'PJ-' + Date.now().toString().slice(-6);
+      fields.shopName.value = 'Patait Jwellers';
+
+      try {
+        history = JSON.parse(localStorage.getItem('pataitJwellersHistory')) || [];
+      } catch (error) {
+        history = [];
+      }
+
+      try {
+        const draft = JSON.parse(localStorage.getItem('pataitJwellersDraft'));
+        if (draft) {
+          items = Array.isArray(draft.items) ? draft.items : [];
+          ['shopName', 'customerName', 'customerMobile', 'billNo', 'billDate', 'notes', 'rate24', 'gstPercent', 'makingType', 'makingValue'].forEach((key) => {
+            if (draft[key] !== undefined && fields[key]) fields[key].value = draft[key];
+          });
+        }
+      } catch (error) {
+        localStorage.removeItem('pataitJwellersDraft');
+      }
+    }
+
+    function newBill() {
+      if (!confirm('नवीन बिल बनवायचे आहे का? सध्याचे बिल साफ होईल.')) return;
+      items = [];
+      fields.productName.value = '';
+      fields.grams.value = '';
+      fields.discount.value = '0';
+      fields.customerName.value = '';
+      fields.customerMobile.value = '';
+      fields.billDate.value = new Date().toISOString().slice(0, 10);
+      fields.billNo.value = 'PJ-' + Date.now().toString().slice(-6);
+      fields.notes.value = 'आमच्याकडून खरेदी केल्याबद्दल धन्यवाद.';
+      localStorage.removeItem('pataitJwellersDraft');
+      renderAll();
+      showScreen('items');
+      showToast('नवीन बिल तयार आहे.');
+    }
+
+    function buildWhatsAppText(bill = getCurrentBill()) {
+      const lines = [
+        bill.shopName,
+        'बिल नंबर: ' + (bill.billNo || '-'),
+        'ग्राहक: ' + (bill.customerName || '-'),
+        'मोबाईल: ' + (bill.customerMobile || '-'),
+        'एकूण रक्कम: ' + money(bill.totals.grand),
+        '',
+        'बिल image सोबत पाठवली आहे.'
+      ];
+      return lines.join('\n');
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || '').split(' ');
+      let line = '';
+      words.forEach((word) => {
+        const testLine = line ? line + ' ' + word : word;
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, y);
+          line = word;
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      });
+      if (line) ctx.fillText(line, x, y);
+      return y;
+    }
+
+    function drawBillToCanvas(bill = getCurrentBill()) {
+      const width = 900;
+      const rowHeight = 92;
+      const height = 500 + Math.max(1, bill.items.length) * rowHeight;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#fffaf0';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#8d570d';
+      ctx.fillRect(0, 0, width, 18);
+      ctx.fillRect(0, height - 18, width, 18);
+
+      ctx.fillStyle = '#251707';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 42px Arial';
+      ctx.fillText(bill.shopName || 'Patait Jwellers', width / 2, 80);
+      ctx.font = '24px Arial';
+      ctx.fillStyle = '#7a664b';
+      ctx.fillText('ज्वेलरी बिल', width / 2, 118);
+
+      ctx.strokeStyle = '#ead7b8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(50, 145);
+      ctx.lineTo(width - 50, 145);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#251707';
+      ctx.font = '24px Arial';
+      ctx.fillText('ग्राहक: ' + (bill.customerName || '-'), 60, 190);
+      ctx.fillText('मोबाईल: ' + (bill.customerMobile || '-'), 60, 228);
+      ctx.fillText('बिल नंबर: ' + (bill.billNo || '-'), 520, 190);
+      ctx.fillText('तारीख: ' + (bill.billDate || '-'), 520, 228);
+
+      let y = 285;
+      ctx.fillStyle = '#fff0cf';
+      ctx.fillRect(50, y - 36, width - 100, 48);
+      ctx.fillStyle = '#8d570d';
+      ctx.font = 'bold 22px Arial';
+      ctx.fillText('#', 70, y - 5);
+      ctx.fillText('आयटम माहिती', 125, y - 5);
+      ctx.textAlign = 'right';
+      ctx.fillText('रक्कम', 820, y - 5);
+      ctx.textAlign = 'left';
+
+      y += 34;
+      ctx.fillStyle = '#251707';
+      if (!bill.items.length) {
+        ctx.font = '22px Arial';
+        ctx.fillText('आयटम जोडलेला नाही.', 70, y + 25);
+        y += rowHeight;
+      } else {
+        bill.items.forEach((item, index) => {
+          ctx.strokeStyle = '#d9bd8d';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(50, y + 72);
+          ctx.lineTo(width - 50, y + 72);
+          ctx.stroke();
+
+          ctx.fillStyle = '#251707';
+          ctx.textAlign = 'left';
+          ctx.font = 'bold 23px Arial';
+          ctx.fillText(String(index + 1), 70, y + 22);
+          drawWrappedText(ctx, item.productName, 125, y + 22, 360, 26);
+
+          ctx.font = '20px Arial';
+          ctx.fillStyle = '#7a664b';
+          ctx.fillText('ग्रॅम: ' + item.grams.toFixed(3), 125, y + 55);
+          ctx.fillText('कॅरेट: ' + item.carat + 'K', 315, y + 55);
+          ctx.fillText('दर: ' + money(item.pureRate), 465, y + 55);
+
+          ctx.textAlign = 'right';
+          ctx.font = 'bold 24px Arial';
+          ctx.fillStyle = '#251707';
+          ctx.fillText(money(item.itemTotal), 820, y + 35);
+          y += rowHeight;
+        });
+      }
+
+      y += 18;
+      ctx.fillStyle = '#fff0cf';
+      ctx.fillRect(50, y, width - 100, 74);
+      ctx.strokeStyle = '#8d570d';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(50, y, width - 100, 74);
+      ctx.font = 'bold 30px Arial';
+      ctx.fillStyle = '#8d570d';
+      ctx.textAlign = 'left';
+      ctx.fillText('एकूण रक्कम', 80, y + 48);
+      ctx.textAlign = 'right';
+      ctx.fillText(money(bill.totals.grand), 820, y + 48);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#7a664b';
+      ctx.font = '22px Arial';
+      ctx.fillText(bill.notes || 'आमच्याकडून खरेदी केल्याबद्दल धन्यवाद.', width / 2, height - 45);
+      return canvas;
+    }
+
+    function canvasToBlob(canvas) {
+      return new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 0.95));
+    }
+
+    async function createBillImageFile(bill = getCurrentBill()) {
+      const canvas = drawBillToCanvas(bill);
+      const blob = await canvasToBlob(canvas);
+      const fileName = (bill.billNo || 'bill') + '.png';
+      return new File([blob], fileName, { type: 'image/png' });
+    }
+
+    async function shareBillImage(bill = getCurrentBill()) {
+      if (!bill.items.length) {
+        showToast('WhatsApp साठी किमान एक आयटम जोडा.');
+        return;
+      }
+      let mobile = String(bill.customerMobile || '').replace(/\D/g, '');
+      if (!mobile) {
+        const enteredMobile = prompt('ग्राहकाचा WhatsApp नंबर लिहा:');
+        mobile = String(enteredMobile || '').replace(/\D/g, '');
+        if (!mobile) {
+          showToast('WhatsApp नंबर शिवाय image पाठवता येणार नाही.');
+          showScreen('customer');
+          return;
+        }
+        fields.customerMobile.value = mobile;
+        bill.customerMobile = mobile;
+        saveDraft();
+        renderAll();
+      }
+
+      const file = await createBillImageFile(bill);
+      const text = buildWhatsAppText(bill);
+
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+        showToast('या मोबाईल/browser मध्ये direct image share support नाही. Chrome mobile वापरा.');
+        return;
+      }
+
+      try {
+        await navigator.share({ files: [file], title: bill.billNo || 'Bill', text });
+        showToast('बिल image WhatsApp वर share करण्यासाठी तयार झाली.');
+      } catch (error) {
+        if (error.name !== 'AbortError') showToast('Image share झाली नाही. पुन्हा प्रयत्न करा.');
+      }
+    }
+
+    function shareHistoryBill(id) {
+      const bill = history.find((entry) => entry.id === id);
+      if (bill) shareBillImage(bill);
+    }
+
+    function renderAll() {
+      updateItemPreview();
+      renderItems();
+      renderBill();
+      renderHistory();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => showScreen(btn.dataset.screen));
+    });
+
+    document.querySelectorAll('input, select, textarea').forEach((element) => {
+      element.addEventListener('input', () => { renderAll(); saveDraft(); });
+      element.addEventListener('change', () => { renderAll(); saveDraft(); });
+    });
+
+    document.getElementById('addItem').addEventListener('click', addItem);
+    document.getElementById('clearForm').addEventListener('click', () => {
+      fields.productName.value = '';
+      fields.grams.value = '';
+      fields.discount.value = '0';
+      updateItemPreview();
+    });
+    document.getElementById('saveBill').addEventListener('click', saveBillToHistory);
+    document.getElementById('shareWhatsApp').addEventListener('click', () => shareBillImage());
+    document.getElementById('printBill').addEventListener('click', () => window.print());
+    document.getElementById('newBill').addEventListener('click', newBill);
+
+    window.showScreen = showScreen;
+    window.removeItem = removeItem;
+    window.loadBillFromHistory = loadBillFromHistory;
+    window.deleteHistoryBill = deleteHistoryBill;
+    window.shareHistoryBill = shareHistoryBill;
+
+    loadData();
+    renderAll();
+  </script>
+</body>
+
+</html>
